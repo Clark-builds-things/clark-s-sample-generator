@@ -13,3 +13,4 @@ Make the promt box purple
 Replace the "Copy Text" button with a "Make a donation" button that loads, https://www.paypal.com/ncp/payment/685TAWR3YZSQ8 when left clicked. Add the PayPal icon to the button
 In the Sample Type drop down menu add,; Synth, Instrument, Drums, FX, Organic, Random
 The "Make a dontion" button should be bright green with white text
+Create locally installable versions for both Windows and MacOS which will require a network connection to generate samples and that can be downloaded from the "Files" tab
