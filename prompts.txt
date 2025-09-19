@@ -1,0 +1,15 @@
+Design the site like what's on this image.
+Use this image as the background and make this prompt box bright pink. Make the site name bright green and use a calculator style typeface. Change the heading, "Voice" to "Sample type".
+Use the calculator font throughout the whole site. Change the prompt box to bright green but with a lowered opacity. Use this image as the site logo and favicon
+Change the icon next to the site name to this image. Make all the headings in the prompt box white.
+Make the header white and replace the icon next to the title with this image.
+Make this text bright pink
+Make the "Generate Audio" button bright pink
+Make the Github button bright pink and also make "0/500 characters" bright pink
+Next to "Language", add in brackets "Only for voices"
+In the "Style" dropdown menu add some common genre's like ; Neuro, 2-Step, House, Grime, Drill, Lo-Fi, Samba, Real Instrument, Future Bass, Keys, Strings, Foley
+Add a toggle button to chose between, One-shot or Loop. If Loop is on, the sample generated must be a 8 bar, quantized/warped loop. Add a calculator screen styled BPM selector that users can mouse wheel scroll up and down to change the BPM value. Allow it to go upto a mximum of 300BPM
+Make the promt box purple
+Replace the "Copy Text" button with a "Make a donation" button that loads, https://www.paypal.com/ncp/payment/685TAWR3YZSQ8 when left clicked. Add the PayPal icon to the button
+In the Sample Type drop down menu add,; Synth, Instrument, Drums, FX, Organic, Random
+The "Make a dontion" button should be bright green with white text
