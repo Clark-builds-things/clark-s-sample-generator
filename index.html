@@ -1,19 +1,434 @@
-<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<title>My static Space</title>
-		<link rel="stylesheet" href="style.css" />
-	</head>
-	<body>
-		<div class="card">
-			<h1>Welcome to your static Space!</h1>
-			<p>You can modify this app directly by editing <i>index.html</i> in the Files and versions tab.</p>
-			<p>
-				Also don't forget to check the
-				<a href="https://huggingface.co/docs/hub/spaces" target="_blank">Spaces documentation</a>.
-			</p>
-		</div>
-	</body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLARK'S SAMPLE GENERATOR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+        }
+        .audio-wave {
+            display: flex;
+            justify-content: space-between;
+            width: 60px;
+            height: 40px;
+            align-items: flex-end;
+        }
+        .audio-wave div {
+            width: 4px;
+            background: #6366f1;
+            border-radius: 2px;
+            animation: audio-wave 1.5s infinite ease-in-out;
+        }
+        .audio-wave div:nth-child(1) { height: 20%; animation-delay: 0.1s; }
+        .audio-wave div:nth-child(2) { height: 40%; animation-delay: 0.2s; }
+        .audio-wave div:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+        .audio-wave div:nth-child(4) { height: 40%; animation-delay: 0.4s; }
+        .audio-wave div:nth-child(5) { height: 20%; animation-delay: 0.5s; }
+        @keyframes audio-wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.5); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        const CLARKSampleGenerator = () => {
+            const [text, setText] = useState('');
+            const [voice, setVoice] = useState('male');
+            const [style, setStyle] = useState('neutral');
+            const [language, setLanguage] = useState('english');
+            const [isGenerating, setIsGenerating] = useState(false);
+            const [audioUrl, setAudioUrl] = useState(null);
+            const [history, setHistory] = useState([]);
+            const [toast, setToast] = useState(null);
+
+            const voices = [
+                { id: 'male', name: 'Male Voice' },
+                { id: 'female', name: 'Female Voice' },
+                { id: 'robotic', name: 'Robotic' },
+                { id: 'cinematic', name: 'Cinematic' },
+                { id: 'whisper', name: 'Whisper' }
+            ];
+
+            const styles = [
+                { id: 'neutral', name: 'Neutral' },
+                { id: 'serious', name: 'Serious' },
+                { id: 'dramatic', name: 'Dramatic' },
+                { id: 'friendly', name: 'Friendly' },
+                { id: 'playful', name: 'Playful' },
+                { id: 'narrator', name: 'Narrator' }
+            ];
+
+            const languages = [
+                { id: 'english', name: 'English' },
+                { id: 'spanish', name: 'Spanish' },
+                { id: 'french', name: 'French' },
+                { id: 'german', name: 'German' },
+                { id: 'italian', name: 'Italian' }
+            ];
+
+            const showToast = (message, type = 'info') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3000);
+            };
+
+            const generateAudio = async () => {
+                if (!text.trim()) {
+                    showToast('Please enter some text to generate audio', 'error');
+                    return;
+                }
+
+                if (text.length > 500) {
+                    showToast('Text exceeds 500 character limit', 'error');
+                    return;
+                }
+
+                setIsGenerating(true);
+                
+                // Simulate API call with timeout
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    // In a real app, you would call your TTS API here
+                    // const response = await fetch('YOUR_API_ENDPOINT', {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify({ text, voice, style, language })
+                    // });
+                    // const audioBlob = await response.blob();
+                    // const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    // For demo purposes, we'll use a placeholder
+                    const demoAudioUrl = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+                    
+                    setAudioUrl(demoAudioUrl);
+                    const newItem = {
+                        id: Date.now(),
+                        text,
+                        voice,
+                        style,
+                        language,
+                        audioUrl: demoAudioUrl,
+                        date: new Date().toLocaleString()
+                    };
+                    setHistory(prev => [newItem, ...prev].slice(0, 5));
+                    showToast('Audio generated successfully!', 'success');
+                } catch (error) {
+                    console.error('Error generating audio:', error);
+                    showToast('Failed to generate audio. Please try again.', 'error');
+                } finally {
+                    setIsGenerating(false);
+                }
+            };
+
+            const downloadAudio = (url, text) => {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `clark-sample-${Date.now()}.mp3`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Download started!', 'success');
+            };
+
+            const copyToClipboard = () => {
+                navigator.clipboard.writeText(text);
+                showToast('Text copied to clipboard!', 'success');
+            };
+
+            useEffect(() => {
+                feather.replace();
+            }, []);
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Header */}
+                    <header className="gradient-bg text-white py-6 shadow-lg">
+                        <div className="container mx-auto px-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-2">
+                                    <i data-feather="volume-2" className="w-8 h-8"></i>
+                                    <h1 className="text-2xl font-bold">CLARK'S SAMPLE GENERATOR</h1>
+                                </div>
+                                <div className="hidden md:flex items-center space-x-4">
+                                    <button className="flex items-center space-x-1 px-4 py-2 bg-white/10 rounded-full hover:bg-white/20 transition">
+                                        <i data-feather="github" className="w-4 h-4"></i>
+                                        <span>GitHub</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="flex-grow container mx-auto px-4 py-8">
+                        <div className="max-w-4xl mx-auto">
+                            {/* Input Section */}
+                            <motion.div 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5 }}
+                                className="bg-white rounded-xl shadow-md p-6 mb-8"
+                            >
+                                <h2 className="text-xl font-semibold mb-4 text-gray-800">Create Your Audio Sample</h2>
+                                
+                                <div className="mb-6">
+                                    <label htmlFor="text-input" className="block text-sm font-medium text-gray-700 mb-2">
+                                        Describe the audio you want to generate
+                                    </label>
+                                    <textarea
+                                        id="text-input"
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        rows="4"
+                                        placeholder="Generate a deep male voice saying: Welcome to the show..."
+                                        value={text}
+                                        onChange={(e) => setText(e.target.value)}
+                                        maxLength="500"
+                                    />
+                                    <div className="text-right text-xs text-gray-500 mt-1">
+                                        {text.length}/500 characters
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                                    <div>
+                                        <label htmlFor="voice-select" className="block text-sm font-medium text-gray-700 mb-2">
+                                            Voice
+                                        </label>
+                                        <select
+                                            id="voice-select"
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            value={voice}
+                                            onChange={(e) => setVoice(e.target.value)}
+                                        >
+                                            {voices.map((v) => (
+                                                <option key={v.id} value={v.id}>{v.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="style-select" className="block text-sm font-medium text-gray-700 mb-2">
+                                            Style
+                                        </label>
+                                        <select
+                                            id="style-select"
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            value={style}
+                                            onChange={(e) => setStyle(e.target.value)}
+                                        >
+                                            {styles.map((s) => (
+                                                <option key={s.id} value={s.id}>{s.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="language-select" className="block text-sm font-medium text-gray-700 mb-2">
+                                            Language
+                                        </label>
+                                        <select
+                                            id="language-select"
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            value={language}
+                                            onChange={(e) => setLanguage(e.target.value)}
+                                        >
+                                            {languages.map((l) => (
+                                                <option key={l.id} value={l.id}>{l.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+                                    <div className="flex items-center space-x-2">
+                                        <button
+                                            onClick={copyToClipboard}
+                                            className="flex items-center space-x-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+                                        >
+                                            <i data-feather="copy" className="w-4 h-4"></i>
+                                            <span>Copy Text</span>
+                                        </button>
+                                    </div>
+                                    
+                                    <button
+                                        onClick={generateAudio}
+                                        disabled={isGenerating}
+                                        className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium text-white transition ${isGenerating ? 'bg-purple-400' : 'gradient-bg hover:opacity-90'}`}
+                                    >
+                                        {isGenerating ? (
+                                            <>
+                                                <div className="audio-wave">
+                                                    <div></div>
+                                                    <div></div>
+                                                    <div></div>
+                                                    <div></div>
+                                                    <div></div>
+                                                </div>
+                                                <span>Generating...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i data-feather="play" className="w-4 h-4"></i>
+                                                <span>Generate Audio</span>
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </motion.div>
+
+                            {/* Preview Section */}
+                            {audioUrl && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    transition={{ duration: 0.5 }}
+                                    className="bg-white rounded-xl shadow-md p-6 mb-8"
+                                >
+                                    <h2 className="text-xl font-semibold mb-4 text-gray-800">Your Generated Sample</h2>
+                                    
+                                    <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-4">
+                                        <div className="w-full md:w-3/4">
+                                            <audio controls className="w-full">
+                                                <source src={audioUrl} type="audio/mpeg" />
+                                                Your browser does not support the audio element.
+                                            </audio>
+                                        </div>
+                                        
+                                        <div className="flex space-x-2 w-full md:w-auto">
+                                            <button
+                                                onClick={() => generateAudio()}
+                                                className="flex items-center space-x-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+                                            >
+                                                <i data-feather="refresh-cw" className="w-4 h-4"></i>
+                                                <span>Regenerate</span>
+                                            </button>
+                                            <button
+                                                onClick={() => downloadAudio(audioUrl, text)}
+                                                className="flex items-center space-x-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+                                            >
+                                                <i data-feather="download" className="w-4 h-4"></i>
+                                                <span>Download</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            {/* History Section */}
+                            {history.length > 0 && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.5 }}
+                                    className="bg-white rounded-xl shadow-md p-6"
+                                >
+                                    <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Samples</h2>
+                                    
+                                    <div className="space-y-4">
+                                        {history.map((item) => (
+                                            <motion.div
+                                                key={item.id}
+                                                initial={{ opacity: 0, y: 20 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ duration: 0.3 }}
+                                                className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+                                            >
+                                                <div className="flex flex-col md:flex-row md:items-center justify-between space-y-2 md:space-y-0">
+                                                    <div className="flex-1">
+                                                        <p className="text-sm text-gray-500 mb-1">{item.date}</p>
+                                                        <p className="text-gray-700 line-clamp-1">{item.text}</p>
+                                                        <p className="text-xs text-gray-500 mt-1">
+                                                            {item.voice} • {item.style} • {item.language}
+                                                        </p>
+                                                    </div>
+                                                    
+                                                    <div className="flex items-center space-x-2 mt-2 md:mt-0">
+                                                        <audio controls className="h-8">
+                                                            <source src={item.audioUrl} type="audio/mpeg" />
+                                                        </audio>
+                                                        <button
+                                                            onClick={() => downloadAudio(item.audioUrl, item.text)}
+                                                            className="p-2 text-gray-500 hover:text-purple-600 transition"
+                                                            title="Download"
+                                                        >
+                                                            <i data-feather="download" className="w-4 h-4"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </div>
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-gray-100 py-6 border-t border-gray-200">
+                        <div className="container mx-auto px-4 text-center text-gray-600">
+                            <p>© {new Date().getFullYear()} CLARK'S SAMPLE GENERATOR. All rights reserved.</p>
+                        </div>
+                    </footer>
+
+                    {/* Toast Notification */}
+                    <AnimatePresence>
+                        {toast && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 20 }}
+                                className={`fixed bottom-4 right-4 px-4 py-2 rounded-lg shadow-lg z-50 ${
+                                    toast.type === 'error' ? 'bg-red-500' : 
+                                    toast.type === 'success' ? 'bg-green-500' : 'bg-blue-500'
+                                } text-white`}
+                            >
+                                <div className="flex items-center space-x-2">
+                                    <i 
+                                        data-feather={
+                                            toast.type === 'error' ? 'alert-triangle' : 
+                                            toast.type === 'success' ? 'check-circle' : 'info'
+                                        } 
+                                        className="w-4 h-4"
+                                    ></i>
+                                    <span>{toast.message}</span>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return <CLARKSampleGenerator />;
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        // Initialize Feather Icons
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+        });
+    </script>
+</body>
 </html>
